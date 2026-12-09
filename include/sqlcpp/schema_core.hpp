@@ -2,8 +2,8 @@
 
 // Minimal schema vocabulary for hand-written (or generated) table headers.
 //
-// Scope: column/table descriptors only.  There is no query builder, expression
-// layer, SQL serialization, alias model or runtime validation here.
+// Scope: column/table descriptors only.  Query building lives in ast/, builder/
+// and serialize/.
 //
 // Type mapping:
 //   bool          -> BOOLEAN
