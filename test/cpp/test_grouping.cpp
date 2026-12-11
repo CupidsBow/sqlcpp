@@ -1,4 +1,17 @@
-// Grouping and set operation tests.
+// 文件：test_grouping.cpp
+//
+// 内容：
+//   - GROUP BY、HAVING、ROLLUP、CUBE
+//   - 聚合函数、聚合 DISTINCT、FILTER
+//   - UNION、INTERSECT、EXCEPT
+//
+// 作用：
+//   compile_succeed 测试：验证分组、聚合和集合操作。
+//
+// 示例：
+//   auto q = db.select(data_sources::type).from(data_sources{})
+//                .group_by(data_sources::type);
+
 
 #include "sqlcpp/db.hpp"
 #include "data_sources.hpp"

@@ -1,10 +1,23 @@
-// Dialect strategy tests.
+// 文件：test_dialect.cpp
+//
+// 内容：
+//   - 自定义 dialect 实现
+//   - 标识符引用、占位符、LIMIT/OFFSET 策略
+//
+// 作用：
+//   compile_succeed 测试：验证 SQL 生成由 dialect 策略控制。
+//
+// 示例：
+//   bracket_dialect custom_dialect;
+//   db_t custom_db{custom_dialect};
+
 
 #include "sqlcpp/db.hpp"
 #include "data_sources.hpp"
 #include "test_support.hpp"
 
 #include <cstddef>
+#include <cstdint>
 #include <string>
 #include <string_view>
 
@@ -21,15 +34,15 @@ struct bracket_dialect final : dialect {
     return ":" + std::to_string(index);
   }
 
-  void write_limit_offset(write_context& ctx, const expression* limit,
-                          const expression* offset) const override {
+  void write_limit_offset(write_context& ctx, const std::int64_t* limit,
+                          const std::int64_t* offset) const override {
     if (limit != nullptr) {
       ctx.sql += " LIMIT ";
-      to_sql(ctx, *limit);
+      ctx.add_parameter(*limit);
     }
     if (offset != nullptr) {
       ctx.sql += " OFFSET ";
-      to_sql(ctx, *offset);
+      ctx.add_parameter(*offset);
     }
   }
 };

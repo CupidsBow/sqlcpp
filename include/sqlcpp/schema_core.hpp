@@ -1,9 +1,28 @@
 #pragma once
 
+// 文件：schema_core.hpp
+//
+// 内容：
+//   - fixed_string、table_tag、column、column_traits
+//   - 默认值标签、可空性、表/列类型 traits
+//
+// 作用：
+//   为生成或手写的表结构提供编译期元数据。查询层通过 column 的类型、
+//   table_type、value_type 等做列归属和类型校验。
+//
+// 示例：
+//   struct data_sources {
+//     static constexpr fixed_string table_name = "data_sources";
+//     static constexpr auto id =
+//         column<"data_sources", "id", types::uuid, 0, no_default>{};
+//     using column_types = column_list_of_t<decltype(all_columns)>;
+//   };
+
+
 // Minimal schema vocabulary for hand-written (or generated) table headers.
 //
-// Scope: column/table descriptors only.  Query building lives in ast/, builder/
-// and serialize/.
+// Scope: column/table descriptors only.  Query building lives in node/,
+// expression/, builders/ and serialize/.
 //
 // Type mapping:
 //   bool          -> BOOLEAN
@@ -46,6 +65,14 @@ struct fixed_string {
 
 template <std::size_t N>
 fixed_string(const char (&)[N]) -> fixed_string<N>;
+
+// ---------------------------------------------------------------------------
+// Table identity
+// ---------------------------------------------------------------------------
+template <fixed_string Name>
+struct table_tag {
+  static constexpr auto name = Name;
+};
 
 // ---------------------------------------------------------------------------
 // Strong value types
@@ -176,6 +203,7 @@ template <fixed_string Table, fixed_string Name, typename T,
 struct column {
   using value_type = T;
   using default_type = Default;
+  using table_type = table_tag<Table>;
 
   static constexpr auto table = Table;
   static constexpr auto name = Name;
@@ -189,6 +217,7 @@ template <typename C>
 struct column_traits {
   using value_type = void;
   using default_type = no_default;
+  using table_type = void;
   static constexpr auto table = fixed_string<1>{""};
   static constexpr auto name = fixed_string<1>{""};
   static constexpr bool nullable = false;
@@ -201,6 +230,7 @@ template <fixed_string Table, fixed_string Name, typename T,
 struct column_traits<column<Table, Name, T, MaxLength, Default>> {
   using value_type = T;
   using default_type = Default;
+  using table_type = table_tag<Table>;
   static constexpr auto table = Table;
   static constexpr auto name = Name;
   static constexpr bool nullable = is_optional_v<T>;
@@ -219,6 +249,9 @@ using default_type_of_t = typename column_traits_t<C>::default_type;
 
 template <typename C>
 inline constexpr std::string_view column_table_v = column_traits_t<C>::table;
+
+template <typename C>
+using column_table_type_t = typename column_traits_t<C>::table_type;
 
 template <typename C>
 inline constexpr std::string_view column_name_v = column_traits_t<C>::name;
@@ -278,5 +311,8 @@ concept table_spec = requires {
   T::table_name;
   typename T::column_types;
 };
+
+template <table_spec T>
+using table_type_of_t = table_tag<T::table_name>;
 
 }  // namespace sqlcpp

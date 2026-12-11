@@ -1,5 +1,19 @@
 #pragma once
 
+// 文件：test_support.hpp
+//
+// 内容：
+//   - parameter/query 的可读格式化
+//   - check_query 金标准断言
+//   - finish 汇总测试结果
+//
+// 作用：
+//   为 compile_succeed 测试提供公共断言和输出工具。
+//
+// 示例：
+//   check_query("select", db.to_sql(q), "SELECT ...", "1, 'x'");
+
+
 #include "sqlcpp/value.hpp"
 
 #include <cstdio>

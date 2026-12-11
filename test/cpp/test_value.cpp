@@ -1,4 +1,15 @@
-// Literal and parameter tests.
+// 文件：test_value.cpp
+//
+// 内容：
+//   - 字面量转参数
+//   - bool、整数、浮点、字符串、UUID、JSONB、optional 参数
+//
+// 作用：
+//   compile_succeed 测试：验证 parameter 归一化和 $n 占位符输出。
+//
+// 示例：
+//   auto q = db.select(expression(42), expression("x"));
+
 
 #include "sqlcpp/db.hpp"
 #include "test_support.hpp"

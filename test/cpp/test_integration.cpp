@@ -1,4 +1,15 @@
-// Cross-module integration tests.
+// 文件：test_integration.cpp
+//
+// 内容：
+//   - table.*、相关子查询
+//   - 集合派生表、多表 FROM
+//
+// 作用：
+//   compile_succeed 集成测试：验证跨模块组合场景。
+//
+// 示例：
+//   auto q = db.select(table_star(t)).from(t);
+
 
 #include "sqlcpp/db.hpp"
 #include "data_sources.hpp"

@@ -1,4 +1,17 @@
-// Expression module tests.
+// 文件：test_expression.cpp
+//
+// 内容：
+//   - 算术、CAST、COALESCE、NULLIF
+//   - 函数、子查询、布尔判断、LIKE 系列
+//   - 字符串连接、CURRENT_DATE/CURRENT_TIMESTAMP
+//
+// 作用：
+//   compile_succeed 测试：验证 typed expression 的构建和序列化。
+//
+// 示例：
+//   auto e = data_sources::created_at + 1;
+//   auto q = db.select(e.as("plus")).from(data_sources{});
+
 
 #include "sqlcpp/db.hpp"
 #include "data_sources.hpp"

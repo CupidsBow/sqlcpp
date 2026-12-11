@@ -1,4 +1,16 @@
-// JOIN / table source module tests.
+// 文件：test_join.cpp
+//
+// 内容：
+//   - 表别名、JOIN ON、JOIN USING、NATURAL JOIN、CROSS JOIN
+//   - 派生表、LATERAL
+//
+// 作用：
+//   compile_succeed 测试：验证表引用和 JOIN 的 SQL 生成。
+//
+// 示例：
+//   auto q = db.select(data_sources::id).from(data_sources{}).join(files{});
+//   check_query("...", db.to_sql(q), expected_sql, expected_params);
+
 
 #include "sqlcpp/db.hpp"
 #include "data_sources.hpp"

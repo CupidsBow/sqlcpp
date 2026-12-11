@@ -101,12 +101,14 @@ types) are rejected with a message instead of being guessed.
 
 Simple top-level `::type` casts on literals are stripped before mapping.
 
-## Test
+## Verification
 
-`test/scripts/run_ddl2cpp.sh` (also called from `test/scripts/run_all.sh`):
+Generate or verify the example headers directly:
 
-- generates all `sql_example/*.sql` into a temp directory;
-- compiles the generated headers and checks column metadata;
-- generates a schema-qualified edge table;
-- checks that an unsupported type is rejected;
-- runs `--check` against `example/`.
+```bash
+python3 scripts/ddl2cpp.py sql_example/*.sql --output-dir example
+python3 scripts/ddl2cpp.py sql_example/*.sql --output-dir example --check
+```
+
+`--check` does not write files; it fails if the generated output differs from
+the existing headers.

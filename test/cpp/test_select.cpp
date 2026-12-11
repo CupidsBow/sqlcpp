@@ -1,11 +1,26 @@
-// SELECT module tests.
+// 文件：test_select.cpp
+//
+// 内容：
+//   - SELECT 投影、*、别名、DISTINCT
+//   - WHERE、比较/逻辑、IN、BETWEEN、NULL 判断
+//   - ORDER BY、NULLS FIRST/LAST
+//
+// 作用：
+//   compile_succeed 测试：验证 SELECT 基础语法和条件表达式的 SQL 输出。
+//
+// 示例：
+//   auto q = db.select(data_sources::id).from(data_sources{});
+//   check_query("...", db.to_sql(q), expected_sql, expected_params);
+
 
 #include "sqlcpp/db.hpp"
+#include "sqlcpp/type_list.hpp"
 #include "data_sources.hpp"
 #include "test_support.hpp"
 
 #include <cstdint>
 #include <string>
+#include <type_traits>
 
 using namespace sqlcpp;
 using namespace sqlcpp::schema;
@@ -20,6 +35,19 @@ struct things {
   static constexpr auto all_columns = std::tuple{id, name};
   using column_types = column_list_of_t<decltype(all_columns)>;
 };
+
+static_assert(std::is_same_v<
+              column_table_type_t<decltype(things::id)>,
+              table_type_of_t<things>>);
+static_assert(std::is_same_v<
+              column_table_type_t<decltype(data_sources::id)>,
+              table_type_of_t<data_sources>>);
+static_assert(contains_type_v<type_list<int, double>, int>);
+static_assert(!contains_type_v<type_list<int, double>, char>);
+static_assert(is_type_subset_v<type_list<int>, type_list<int, double>>);
+static_assert(std::is_same_v<
+              type_union_t<type_list<int>, type_list<double, int>>,
+              type_list<int, double>>);
 
 // ---- 特征: SELECT 投影 ----
 auto test_projection_1() -> void {
