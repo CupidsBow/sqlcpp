@@ -22,6 +22,82 @@ struct query {
 - 表集合、布尔条件和基础类型检查
 - 编译失败测试
 
+## Quick Start
+
+### 1. 准备表头
+
+可以直接使用 `example/` 下的示例表头，或者从 DDL 生成：
+
+```bash
+python3 scripts/ddl2cpp.py schema.sql \
+    --output-dir generated \
+    --include-path "sqlcpp/schema_core.hpp"
+```
+
+### 2. 构建查询
+
+```cpp
+#include "sqlcpp/db.hpp"
+#include "data_sources.hpp"
+
+#include <iostream>
+
+using namespace sqlcpp;
+using namespace sqlcpp::schema;
+
+int main() {
+  auto t = table(data_sources{}).as("t");
+
+  auto q = db.select(t[data_sources::id], t[data_sources::name])
+               .from(t)
+               .where(t[data_sources::is_active] == true)
+               .order_by(desc(t[data_sources::created_at]))
+               .limit(10);
+
+  query result = db.to_sql(q);
+
+  std::cout << result.sql << '\n';
+  // result.params 中是按 $1, $2, ... 顺序绑定的参数
+}
+```
+
+生成结果类似：
+
+```sql
+SELECT "t"."id", "t"."name"
+FROM "data_sources" AS "t"
+WHERE ("t"."is_active" = $1)
+ORDER BY "t"."created_at" DESC
+LIMIT $2
+```
+
+### 3. INSERT / UPDATE / DELETE
+
+```cpp
+auto t = table(data_sources{});
+
+db.insert_into(t)
+    .columns(data_sources::name, data_sources::is_active)
+    .values("example", true);
+
+db.update(t)
+    .set(assign(data_sources::name, "new name"))
+    .where(data_sources::id == types::uuid{});
+
+db.delete_from(t)
+    .where(data_sources::is_active == false);
+```
+
+### 4. 编译
+
+```bash
+g++ -std=c++20 -Iinclude -Iexample main.cpp
+```
+
+如果表头生成在 `generated/`，则加上 `-Igenerated`。
+
+SDK 只输出 SQL 和参数，不负责连接数据库；执行时需要按 `result.params` 的顺序绑定 `result.sql` 中的 `$n` 占位符。
+
 ## 项目模块结构
 
 ```mermaid
